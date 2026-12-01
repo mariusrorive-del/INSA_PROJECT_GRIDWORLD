@@ -5,7 +5,7 @@ from gridworld.controllers.controller import Controller
 from gridworld.controllers.terminal_input import TerminalInput
 from gridworld.engine import Engine
 from gridworld.models.level import Level
-from gridworld.views.bash_render import BashRender
+from gridworld.views.s4_bash_render import S4BashRender as BashRender
 
 
 def main() -> None:

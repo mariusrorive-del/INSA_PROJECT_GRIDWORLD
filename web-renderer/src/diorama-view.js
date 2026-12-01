@@ -166,10 +166,34 @@ export class DioramaView {
     this.mesh(new THREE.BoxGeometry(.07, .15, .05), blue(), group, 0, .46, .38);
     return group;
   }
+  s4Visual(spec) {
+    const group = new THREE.Group();
+    const material = new THREE.MeshStandardMaterial({color: spec.color ?? 0xffda41, roughness: .55});
+    if (spec.procedural === 'star') {
+      const shape = new THREE.Shape();
+      for (let i = 0; i < 10; i++) {
+        const radius = i % 2 === 0 ? .45 : .2, angle = i * Math.PI / 5;
+        const x = Math.sin(angle) * radius, y = Math.cos(angle) * radius;
+        if (i === 0) shape.moveTo(x, y); else shape.lineTo(x, y);
+      }
+      shape.closePath();
+      this.mesh(new THREE.ExtrudeGeometry(shape, {depth: .12, bevelEnabled: false}), material, group, 0, .5, 0);
+    } else {
+      this.mesh(new THREE.SphereGeometry(.32, 16, 12), material, group, 0, .45, 0);
+      this.mesh(new THREE.CylinderGeometry(.31, .35, .3, 16), material, group, 0, .23, 0);
+      const ink = new THREE.MeshStandardMaterial({color: 0x162d3b});
+      for (const x of [-.12, .12]) this.mesh(new THREE.SphereGeometry(.045, 8, 8), ink, group, x, .5, .29);
+      if (spec.marker === 'horizontal') this.mesh(new THREE.BoxGeometry(.52, .06, .06), ink, group, 0, .83, 0);
+      if (spec.marker === 'vertical') this.mesh(new THREE.BoxGeometry(.06, .06, .52), ink, group, 0, .83, 0);
+      if (spec.marker === 'chaser') this.mesh(new THREE.ConeGeometry(.12, .25, 4), ink, group, 0, .88, 0);
+      if (spec.marker === 'fake') this.mesh(new THREE.BoxGeometry(.18, .18, .18), ink, group, 0, .86, 0);
+    }
+    return group;
+  }
   makeEntity(entity) {
     const spec = Object.hasOwn(this.assets.manifest, entity.appearance) ? this.assets.manifest[entity.appearance] : {};
     const root = new THREE.Group();
-    const visual = spec.procedural === 'sphinx' ? this.sphinxStatue() : spec.model ? this.model(spec.model) : this.mesh(new THREE.OctahedronGeometry(.3), new THREE.MeshStandardMaterial({color: 0xc97ebe}), new THREE.Group());
+    const visual = spec.procedural === 'sphinx' ? this.sphinxStatue() : ['actor', 'star'].includes(spec.procedural) ? this.s4Visual(spec) : spec.model ? this.model(spec.model) : this.mesh(new THREE.OctahedronGeometry(.3), new THREE.MeshStandardMaterial({color: 0xc97ebe}), new THREE.Group());
     if (spec.model || spec.procedural) {
       const bounds = new THREE.Box3().setFromObject(visual);
       const scale = (spec.height ?? .6) / Math.max(bounds.max.y - bounds.min.y, .001);
@@ -189,6 +213,7 @@ export class DioramaView {
       }
     }
     if (spec.effect === 'hero') { this.ring(root, .34, 0xf4d08e, .025); visual.rotation.y = Math.PI / 4; }
+    if (spec.effect === 'invincible') { this.ring(root, .48, 0xffda41, .06); this.ring(root, .39, 0xfff5a8, .09); }
     if (spec.effect === 'float') this.ring(root, .3, 0x76e7dc, .025);
     if (spec.effect === 'portal') {
       visual.rotation.y = Math.PI;

@@ -188,7 +188,8 @@ export class GridWorldRenderer {
     fields.turn.textContent = `Turn: ${state.turn}`;
     fields.status.textContent = {playing: 'Reach the exit', won: 'Victory!', lost: 'Game over'}[state.status];
     fields.status.dataset.status = state.status;
-    fields.message.textContent = state.message;
+    const remaining = state.extras.invincible_turns ?? 0;
+    fields.message.textContent = (remaining > 0 ? `Invincible: ${remaining} turns · ` : '') + state.message;
     fields.coordinates.textContent = `Player (${player.x}, ${player.y})`;
     fields.inventory.hidden = !Array.isArray(state.extras.inventory);
     if (!fields.inventory.hidden) fields.inventory.textContent = `Inventory: ${state.extras.inventory.map(item => typeof item === 'string' ? item : JSON.stringify(item)).join(', ') || 'empty'}`;
