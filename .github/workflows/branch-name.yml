@@ -1,0 +1,46 @@
+name: Branch name
+
+# Warns (red check) when a pushed branch does not follow the group's naming rule.
+# It does not block the push: see the wiki page "Git et branches".
+on:
+  push:
+    branches-ignore:
+      - master
+      - contribution
+
+permissions:
+  contents: read
+
+jobs:
+  branch-name:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Check the branch name
+        env:
+          BRANCH: ${{ github.ref_name }}
+          WIKI: ${{ github.server_url }}/${{ github.repository }}/wiki/Git-et-branches
+        run: |
+          if [[ "$BRANCH" =~ ^[a-z]+/[a-z0-9]+(-[a-z0-9]+)*$ && "$BRANCH" != origin/* ]]; then
+            echo "Branch name '$BRANCH' follows the rule prenom/issue-sujet."
+            exit 0
+          fi
+          message="La branche '$BRANCH' ne suit pas la règle prénom/issue-sujet (exemple : marius/s4-01-ennemis). Renommez-la en suivant $WIKI"
+          echo "::error title=Nom de branche non conforme::$message"
+          {
+            echo "## ❌ Nom de branche non conforme : \`$BRANCH\`"
+            echo
+            echo "Les branches personnelles s'appellent \`prénom/issue-sujet\`, en minuscules,"
+            echo "par exemple \`marius/s4-01-ennemis\`, et partent de \`contribution\`."
+            echo
+            echo "👉 Lisez la page du wiki : [Git et branches]($WIKI)"
+            echo
+            echo "Pour renommer la branche :"
+            echo
+            echo '```sh'
+            echo "git branch -m prenom/issue-sujet"
+            echo "git push -u origin prenom/issue-sujet"
+            echo "git push origin --delete $BRANCH"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+          exit 1
