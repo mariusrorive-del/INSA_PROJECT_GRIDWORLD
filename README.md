@@ -67,6 +67,18 @@ successful push to main may produce a `gridworld-<SHA>` Actions artifact; PRs do
 not deliver it. `REVISION.txt` identifies the checked commit. This is an archive,
 not a release tag or deployment. See the delivery instructions below when added.
 
+## Check the code with Ruff
+
+Ruff reads the source without running it. It reports undefined names (`F821`),
+unused imports (`F401`) and unused local variables (`F841`):
+
+```sh
+uv run ruff check gridworld tests
+```
+
+The GitHub workflow runs this command before pytest. Ruff finds mistakes in code
+that no test executes; pytest checks the game rules.
+
 ## Contributors
 Marie Portal
 Eve 
