@@ -46,12 +46,26 @@ show the resulting state.
 `PygameRender`, `PygameInput` and `BashRender.refresh` are supplied. The Pygame
 sprites are embedded, so no separate asset download is needed.
 
-## Tests
+## Verify a contribution
 
-Pour exécuter la suite de tests automatisée :
-\`\`\`bash
+From the repository root, with Python 3.12 and uv:
+
+```sh
+uv sync --locked
 uv run python -m pytest -q
-\`\`\`
+```
+
+The tests use controlled input/rendering and fake LLM replies. No running game
+server, graphical window or Ollama service is required.
+Before merging a PR, review its changes and check the latest revision's results.
+A previous green run does not validate a later commit. S3-05 configures required
+checks and an approving review in GitHub. Until activation, we follow this rule
+manually; README text alone does not block merging.
+
+After S3 integration, pushes and pull requests run the full test suite. A
+successful push to main may produce a `gridworld-<SHA>` Actions artifact; PRs do
+not deliver it. `REVISION.txt` identifies the checked commit. This is an archive,
+not a release tag or deployment. See the delivery instructions below when added.
 
 ## Contributors
 Marie Portal
