@@ -55,17 +55,12 @@ class VerticalEnemy(BaseEnemy):
 class ChaserEnemy(BaseEnemy):
     appearance = "enemy.chaser"
 
-    def __init__(self, id: str, x: int, y: int,key: str):
-        super().__init__(id, x, y)
-        self.key = key
-
-
     def update(self, world: WorldView, rng: RandomSource) -> None:
         px, py = world.get_player_position()
         distance = abs(self.x - px) + abs(self.y - py)
         for dx, dy in [(0, -1), (1, 0), (0, 1), (-1, 0)]:
             nx, ny = self.x + dx, self.y + dy
-            if abs(nx - px) + abs(ny - py) < distance and world.can_enter(self.key, nx, ny):
+            if abs(nx - px) + abs(ny - py) < distance and world.can_enter(self.id, nx, ny):
                 self.x = nx
                 self.y = ny
                 break
