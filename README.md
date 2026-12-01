@@ -79,6 +79,33 @@ uv run ruff check gridworld tests
 The GitHub workflow runs this command before pytest. Ruff finds mistakes in code
 that no test executes; pytest checks the game rules.
 
+## Retrieve a delivery
+
+The `delivery` job runs only after the `tests` job (Ruff and pytest) succeeds on a
+push to `master`. It builds `gridworld-<SHA>.zip` with `scripts/build_archive.py`,
+where `<SHA>` is the full identifier of the checked commit. Pull requests and other
+branches are checked but never delivered.
+
+1. In **Actions**, open the successful run of the push to `master`, then download
+   the `gridworld-<SHA>` artifact under **Artifacts** (kept for 7 days; a signed-in
+   account with access to the repository is required).
+2. GitHub provides a ZIP containing the archive: extract both into a new folder.
+3. Check that `REVISION.txt` contains the same SHA as the run's commit.
+4. From the folder containing `pyproject.toml`, with Python 3.12 and uv:
+
+```sh
+uv sync --locked
+uv run ruff check gridworld tests
+uv run python -m pytest -q
+uv run python -m gridworld --render terminal --level levels/n0.json
+```
+
+The archive contains the game, maps, scenarios, tests and locked dependencies.
+It contains no virtual environment, cache or LLM weights. The
+[browser renderer](https://davidbert.github.io/OutilsNumeriques/downloads/s2/web-renderer.zip)
+and the [LLM setup](https://davidbert.github.io/OutilsNumeriques/s2/llm/) remain separate.
+This is an Actions artifact, not a release, tag or deployment.
+
 ## Contributors
 Marie Portal
 Eve 
